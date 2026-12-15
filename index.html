@@ -298,11 +298,12 @@
 (function(){
   "use strict";
 
+  const FB_BASE = "https://k7x2-9dp-default-rtdb.asia-southeast1.firebasedatabase.app";
+  function fbUrl(cat){ return FB_BASE + "/checklist/" + cat + ".json"; }
+
   var CATS = {
     kitchen: {
       label: "キッチン", icon: "🍳", sub: "kitchen",
-      name: "k7x2-9dp-a",
-      url: "https://api.restful-api.dev/objects/ff808181a2289a8e01a279ee9ed51836",
       base: [
         ["k1","ダクトの内側"],["k2","ストーブの下"],["k3","冷蔵庫の中"],
         ["k4","床掃除隅々まで"],["k5","目に見えるところの埃"],["k6","鍋の底ピカピカ"],
@@ -312,8 +313,6 @@
     },
     hall: {
       label: "ホール", icon: "✨", sub: "hall",
-      name: "k7x2-9dp-b",
-      url: "https://api.restful-api.dev/objects/ff808181a2289a8e01a279f146321865",
       base: [
         ["h1","エアコンフィルター"],["h2","バックヤード"],["h3","店の周り掃き掃除"],
         ["h4","窓ガラス"],["h5","表の短冊カビてるやつ取り替え"],["h6","壁拭き"],
@@ -566,19 +565,21 @@
 
   /* ---------------- sync ---------------- */
   function fetchCat(cat){
-    return fetch(CATS[cat].url, {cache:"no-store"}).then(function(res){
+    return fetch(fbUrl(cat), {cache:"no-store"}).then(function(res){
       if(!res.ok) throw new Error("GET " + res.status);
       return res.json();
-    }).then(function(json){
-      return normalize(json && json.data);
+    }).then(function(val){
+      if(val === null || val === undefined) return normalize(null);
+      var data = (typeof val === "string") ? JSON.parse(val) : val;
+      return normalize(data);
     });
   }
 
   function putCat(cat, data){
-    return fetch(CATS[cat].url, {
+    return fetch(fbUrl(cat), {
       method: "PUT",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({name: CATS[cat].name, data: data}),
+      body: JSON.stringify(JSON.stringify(data)),
       keepalive: true
     }).then(function(res){
       if(!res.ok) throw new Error("PUT " + res.status);
