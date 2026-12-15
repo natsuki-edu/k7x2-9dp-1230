@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>12/30までにしたいこと</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff0f6; --bg2:#ffe3ef; --bg3:#fff8ec;
+    --card:#ffffff; --card-soft:#fff7fa;
+    --ink:#5b3a44; --ink-soft:#9a7280;
+    --pink:#ff6b9d; --pink-deep:#f24e86; --pink-soft:#ffd6e7; --pink-pale:#ffeef5;
+    --mint:#3ec6a7; --mint-soft:#d9f6ee;
+    --line:#f6d3e0;
+    --input-bg:#fffafd;
+    --shadow:0 6px 20px rgba(242,78,134,.13);
+    --shadow-sm:0 2px 10px rgba(242,78,134,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#2b1a22; --bg2:#38202c; --bg3:#2e2126;
+      --card:#3d2733; --card-soft:#452d3a;
+      --ink:#ffe9f1; --ink-soft:#d8a9bc;
+      --pink:#ff8ab5; --pink-deep:#ff6b9d; --pink-soft:#6b3a4f; --pink-pale:#4a2f3d;
+      --mint:#5fd8bc; --mint-soft:#27473f;
+      --line:#5c3a4b;
+      --input-bg:#35222d;
+      --shadow:0 6px 20px rgba(0,0,0,.35);
+      --shadow-sm:0 2px 10px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 8% 70px, var(--pink-soft) 0 90px, transparent 91px),
+      radial-gradient(circle at 95% 130px, var(--mint-soft) 0 70px, transparent 71px),
+      linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:22px 14px 48px}
+
+  /* ---------- header ---------- */
+  header{text-align:center;padding:8px 4px 4px;position:relative}
+  .deco{font-size:15px;letter-spacing:.55em;color:var(--pink);opacity:.85;user-select:none}
+  h1{
+    margin:6px 0 4px;font-size:clamp(22px,6.3vw,36px);font-weight:800;line-height:1.25;white-space:nowrap;
+    color:var(--ink);
+  }
+  h1 .date{color:var(--pink-deep)}
+  .subtitle{margin:0;font-size:13.5px;color:var(--ink-soft);font-weight:500}
+  .subtitle b{color:var(--pink-deep)}
+
+  /* ---------- progress card ---------- */
+  .progress-card{
+    margin-top:18px;background:var(--card);border:2px solid var(--line);
+    border-radius:24px;padding:16px 18px 14px;box-shadow:var(--shadow);
+  }
+  .progress-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .progress-label{font-weight:800;font-size:15px}
+  .progress-num{font-weight:800;font-size:15px;color:var(--pink-deep);white-space:nowrap}
+  .progress-num .big{font-size:24px}
+  .bar{
+    margin-top:10px;height:16px;border-radius:999px;background:var(--pink-pale);
+    border:1.5px solid var(--line);overflow:hidden;position:relative;
+  }
+  .bar-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(45deg,var(--pink) 0 12px,var(--pink-deep) 12px 24px);
+    transition:width .6s cubic-bezier(.22,1,.36,1);
+  }
+  .bar-heart{
+    position:absolute;top:50%;transform:translate(-50%,-52%);font-size:13px;
+    transition:left .6s cubic-bezier(.22,1,.36,1);pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));
+  }
+  .progress-msg{margin:9px 0 0;font-size:13px;color:var(--ink-soft);font-weight:500;text-align:center}
+  .status-row{
+    margin-top:11px;padding-top:11px;border-top:1.5px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--ink-soft);font-weight:700;min-height:36px;
+  }
+  .status-dot{width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}
+  .status-dot.saving{background:#ffb020;animation:pulse 1s infinite}
+  .status-dot.error{background:#ff5252}
+  @keyframes pulse{50%{opacity:.35}}
+  .mini-btn{
+    font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+    border:1.5px solid var(--pink-soft);background:var(--pink-pale);color:var(--pink-deep);
+    border-radius:999px;padding:7px 14px;min-height:36px;
+  }
+  .mini-btn:active{transform:scale(.96)}
+  .hide-done{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    border:1.5px solid var(--line);background:var(--card-soft);color:var(--ink-soft);
+    border-radius:999px;padding:7px 13px;min-height:36px;font-size:12.5px;font-weight:800;
+  }
+  .hide-done input{width:17px;height:17px;accent-color:var(--pink-deep);margin:0;cursor:pointer}
+
+  .all-done{
+    display:none;margin-top:16px;text-align:center;background:var(--mint-soft);
+    border:2px solid var(--mint);border-radius:24px;padding:18px 14px;
+    font-weight:800;font-size:17px;box-shadow:var(--shadow-sm);
+  }
+  .all-done.show{display:block;animation:pop .45s cubic-bezier(.22,1.4,.36,1)}
+  @keyframes pop{from{transform:scale(.92);opacity:0}}
+  .all-done p{margin:5px 0 0;font-size:13px;font-weight:500;color:var(--ink-soft)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:center;gap:10px;padding:0 4px;margin-bottom:12px}
+  .sec-icon{
+    width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:22px;
+    background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);
+  }
+  .sec-title{font-size:20px;font-weight:800;margin:0;line-height:1.2}
+  .sec-sub{font-size:12px;color:var(--ink-soft);font-weight:700;margin-top:2px}
+  .sec-count{
+    margin-left:auto;flex:none;font-weight:800;font-size:13px;color:var(--pink-deep);
+    background:var(--card);border:2px solid var(--pink-soft);border-radius:999px;padding:5px 13px;
+  }
+  .sec-bar{height:8px;border-radius:999px;background:var(--pink-pale);border:1px solid var(--line);overflow:hidden;margin:0 4px 12px}
+  .sec-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--pink-deep));border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+  ul.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  li.item{
+    background:var(--card);border:2px solid var(--line);border-radius:20px;
+    padding:10px 12px 12px;box-shadow:var(--shadow-sm);
+    transition:opacity .3s,border-color .3s,background .3s;
+  }
+  li.item.done{background:var(--card-soft);border-color:var(--mint-soft)}
+  .item-main{display:flex;align-items:center;gap:4px}
+  label.check-wrap{
+    display:flex;align-items:center;gap:11px;flex:1;min-width:0;cursor:pointer;
+    padding:5px 4px;min-height:44px;border-radius:12px;
+  }
+  label.check-wrap input[type=checkbox]{
+    appearance:none;-webkit-appearance:none;flex:none;margin:0;cursor:pointer;
+    width:30px;height:30px;border-radius:10px;border:2.5px solid var(--pink);
+    background:var(--card);display:grid;place-items:center;transition:all .18s;
+  }
+  label.check-wrap input[type=checkbox]:checked{
+    background:linear-gradient(145deg,var(--pink),var(--pink-deep));border-color:var(--pink-deep);
+    transform:scale(1.05);
+  }
+  label.check-wrap input[type=checkbox]:checked::after{
+    content:"♥";color:#fff;font-size:16px;line-height:1;
+  }
+  label.check-wrap input[type=checkbox]:focus-visible{outline:3px solid var(--pink-soft);outline-offset:2px}
+  .item-text{font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+  li.item.done .item-text{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--pink);opacity:.45}
+  .done-badge{
+    display:none;flex:none;font-size:11px;font-weight:800;color:var(--mint);
+    background:var(--mint-soft);border-radius:999px;padding:3px 9px;
+  }
+  li.item.done .done-badge{display:inline-block}
+  .del-btn{
+    flex:none;width:38px;height:38px;border:none;background:transparent;cursor:pointer;
+    color:var(--ink-soft);font-size:17px;border-radius:12px;font-family:inherit;font-weight:800;
+    display:grid;place-items:center;opacity:.55;
+  }
+  .del-btn:active{background:var(--pink-pale);opacity:1}
+  .del-btn.confirm{
+    width:auto;padding:0 12px;background:#ff5252;color:#fff;font-size:12.5px;opacity:1;border-radius:999px;
+  }
+  .item-fields{display:flex;gap:8px;margin:4px 2px 0 45px}
+  .field{position:relative;min-width:0}
+  .field.assignee{flex:0 0 34%}
+  .field.note{flex:1}
+  .field .f-icon{
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;opacity:.8;
+  }
+  .field input{
+    width:100%;font:inherit;font-size:14px;font-weight:500;color:var(--ink);
+    background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;
+    padding:9px 10px 9px 30px;min-height:40px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .field input::placeholder{color:var(--ink-soft);opacity:.75;font-size:13px}
+  .field input:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-pale)}
+  li.item.done .item-fields{opacity:.55}
+  .empty{
+    text-align:center;color:var(--ink-soft);font-weight:700;font-size:14px;
+    background:var(--card-soft);border:2px dashed var(--line);border-radius:20px;padding:22px 14px;
+  }
+
+  /* ---------- add form ---------- */
+  .add-card{
+    margin-top:30px;background:var(--card);border:2px solid var(--line);border-radius:24px;
+    padding:18px;box-shadow:var(--shadow);
+  }
+  .add-title{margin:0 0 4px;font-size:16.5px;font-weight:800}
+  .add-hint{margin:0 0 13px;font-size:12.5px;color:var(--ink-soft);font-weight:500}
+  .cat-pills{display:flex;gap:8px;margin-bottom:11px}
+  .cat-pills label{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+    font-weight:800;font-size:14.5px;padding:11px 8px;min-height:46px;border-radius:999px;
+    border:2px solid var(--line);background:var(--card-soft);color:var(--ink-soft);transition:all .15s;
+  }
+  .cat-pills input{position:absolute;opacity:0;pointer-events:none}
+  .cat-pills label:has(input:checked){
+    background:linear-gradient(145deg,var(--pink),var(--pink-deep));border-color:var(--pink-deep);color:#fff;
+    box-shadow:0 4px 14px rgba(242,78,134,.35);
+  }
+  .add-row{display:flex;gap:8px}
+  .add-row input[type=text]{
+    flex:1;min-width:0;font:inherit;font-size:15px;font-weight:500;color:var(--ink);
+    background:var(--input-bg);border:1.5px solid var(--line);border-radius:14px;
+    padding:11px 14px;min-height:48px;outline:none;
+  }
+  .add-row input[type=text]:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-pale)}
+  .add-row input[type=text]::placeholder{color:var(--ink-soft);opacity:.75}
+  .add-btn{
+    flex:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer;color:#fff;border:none;
+    background:linear-gradient(145deg,var(--pink),var(--pink-deep));border-radius:14px;
+    padding:11px 20px;min-height:48px;box-shadow:0 4px 14px rgba(242,78,134,.35);
+  }
+  .add-btn:active{transform:scale(.96)}
+
+  footer{text-align:center;margin-top:30px;font-size:12.5px;color:var(--ink-soft);font-weight:500;line-height:1.8}
+  .loading{text-align:center;padding:34px 10px;color:var(--ink-soft);font-weight:800;font-size:15px}
+  .loading .spin{display:inline-block;animation:wiggle 1s infinite;font-size:24px}
+  @keyframes wiggle{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+
+  @media (max-width:420px){
+    .item-fields{margin-left:2px}
+    .field.assignee{flex-basis:38%}
+    .item-text{font-size:15.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="deco" aria-hidden="true">♡ ✿ ♡ ✿ ♡</div>
+    <h1>🧹 <span class="date">12/30</span>までにしたいこと 🎀</h1>
+    <p class="subtitle">終わったらチェックして、どんどん消していこうね💕<br>チェックは<b>みんなの画面にそのまま反映</b>されるよ♩</p>
+  </header>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <span class="progress-label">✨ ぜんぶの進み具合</span>
+      <span class="progress-num"><span class="big" id="doneCount">–</span> / <span id="totalCount">–</span> 完了</span>
+    </div>
+    <div class="bar">
+      <div class="bar-fill" id="barFill"></div>
+      <div class="bar-heart" id="barHeart" style="left:2%">💗</div>
+    </div>
+    <p class="progress-msg" id="progressMsg">読み込み中だよ…</p>
+    <div class="status-row">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText" aria-live="polite">読み込み中…</span>
+      <button type="button" class="mini-btn" id="retryBtn" hidden>もう一度ためす</button>
+      <button type="button" class="mini-btn" id="refreshBtn">🔄 更新</button>
+      <label class="hide-done"><input type="checkbox" id="hideDone"> 終わったのを隠す</label>
+    </div>
+  </div>
+
+  <div class="all-done" id="allDone">
+    🎉 ぜんぶ終わったよ！おつかれさま 🎉
+    <p>12/30までにピカピカだね✨ ゆっくり休んでね💕</p>
+  </div>
+
+  <div id="sections">
+    <div class="loading"><span class="spin">🧽</span><br>リストを読み込んでるよ…</div>
+  </div>
+
+  <form class="add-card" id="addForm">
+    <h2 class="add-title">➕ やることを追加する</h2>
+    <p class="add-hint">思いついたらどんどん足してね♩ 担当者と備考は短めだと助かるよ（担当者10文字・備考30文字まで）</p>
+    <div class="cat-pills" role="radiogroup" aria-label="追加する場所">
+      <label><input type="radio" name="addCat" value="kitchen" checked>🍳 キッチン</label>
+      <label><input type="radio" name="addCat" value="hall">✨ ホール</label>
+    </div>
+    <div class="add-row">
+      <input type="text" id="addText" maxlength="30" placeholder="例：換気扇の掃除" aria-label="追加する項目" autocomplete="off">
+      <button type="submit" class="add-btn">追加 💕</button>
+    </div>
+  </form>
+
+  <footer>
+    ♡ みんなで少しずつ進めようね ♡<br>
+    チェック・担当者・備考は自動で保存されるよ
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = {
+    kitchen: {
+      label: "キッチン", icon: "🍳", sub: "kitchen",
+      name: "k7x2-9dp-a",
+      url: "https://api.restful-api.dev/objects/ff808181a2289a8e01a279ee9ed51836",
+      base: [
+        ["k1","ダクトの内側"],["k2","ストーブの下"],["k3","冷蔵庫の中"],
+        ["k4","床掃除隅々まで"],["k5","目に見えるところの埃"],["k6","鍋の底ピカピカ"],
+        ["k7","シンク上の棚整理"],["k8","冷蔵庫のフィルター掃除"],["k9","ドリンク冷蔵庫の扉掃除"],
+        ["k10","ゴミ箱掃除"],["k11","壁などアルコールで拭きあげ"]
+      ]
+    },
+    hall: {
+      label: "ホール", icon: "✨", sub: "hall",
+      name: "k7x2-9dp-b",
+      url: "https://api.restful-api.dev/objects/ff808181a2289a8e01a279f146321865",
+      base: [
+        ["h1","エアコンフィルター"],["h2","バックヤード"],["h3","店の周り掃き掃除"],
+        ["h4","窓ガラス"],["h5","表の短冊カビてるやつ取り替え"],["h6","壁拭き"],
+        ["h7","トイレの壁拭き"],["h8","椅子の裏掃除"],["h9","埃が溜まっているところ拭きあげ"],
+        ["h10","焼酎の瓶拭きあげ"],["h11","8卓の下整理"],["h12","ドリンクストックの棚掃除"]
+      ]
+    }
+  };
+  var CAT_KEYS = ["kitchen","hall"];
+
+  function emptyData(){ return {s:{}, a:[], d:[]}; }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  function normalize(data){
+    var out = emptyData();
+    if(!data || typeof data !== "object") return out;
+    if(data.s && typeof data.s === "object" && !Array.isArray(data.s)){
+      Object.keys(data.s).forEach(function(k){
+        var v = data.s[k];
+        if(Array.isArray(v)){
+          out.s[k] = [v[0] ? 1 : 0, String(v[1] || "").slice(0,10), String(v[2] || "").slice(0,30)];
+        }
+      });
+    }
+    if(Array.isArray(data.a)){
+      data.a.forEach(function(it){
+        if(Array.isArray(it) && it[0] && it[1]) out.a.push([String(it[0]), String(it[1]).slice(0,30)]);
+      });
+    }
+    if(Array.isArray(data.d)){
+      data.d.forEach(function(id){ if(id) out.d.push(String(id)); });
+    }
+    return out;
+  }
+
+  // local = 画面の状態 / base = 最後にサーバーと合っていた状態
+  var local = {kitchen: emptyData(), hall: emptyData()};
+  var base  = {kitchen: emptyData(), hall: emptyData()};
+  var loaded = false;
+  var loadFailed = false;
+  var saving = {};        // cat -> bool
+  var saveTimers = {};
+  var failedCats = {};    // cat -> bool
+  var editGen = {kitchen:0, hall:0};
+  var hideDone = false;
+  var confirmDeleteId = null;
+  var confirmTimer = null;
+
+  var sectionsEl = document.getElementById("sections");
+  var statusDot = document.getElementById("statusDot");
+  var statusText = document.getElementById("statusText");
+  var retryBtn = document.getElementById("retryBtn");
+
+  function setStatus(kind, text){
+    statusDot.className = "status-dot" + (kind === "saving" ? " saving" : kind === "error" ? " error" : "");
+    statusText.textContent = text;
+    retryBtn.hidden = !(kind === "error");
+  }
+  function refreshStatus(){
+    var anySaving = CAT_KEYS.some(function(c){ return saving[c]; });
+    var anyFailed = CAT_KEYS.some(function(c){ return failedCats[c]; });
+    if(anySaving) setStatus("saving", "保存中…");
+    else if(anyFailed) setStatus("error", "保存できなかったよ🥺 電波を確認してね");
+    else if(loaded) setStatus("ok", "保存済み ✓ みんなと共有中");
+  }
+
+  function itemsOf(cat){
+    var st = local[cat];
+    var deleted = {};
+    st.d.forEach(function(id){ deleted[id] = true; });
+    var items = [];
+    CATS[cat].base.forEach(function(pair){
+      if(!deleted[pair[0]]) items.push({id: pair[0], text: pair[1], added:false});
+    });
+    st.a.forEach(function(pair){
+      items.push({id: pair[0], text: pair[1], added:true});
+    });
+    return items;
+  }
+  function stateOf(cat, id){
+    return local[cat].s[id] || [0,"",""];
+  }
+  function setItemState(cat, id, done, assignee, note){
+    if(!done && !assignee && !note){
+      delete local[cat].s[id];
+    }else{
+      local[cat].s[id] = [done ? 1 : 0, assignee, note];
+    }
+    editGen[cat]++;
+  }
+
+  /* ---------------- rendering ---------------- */
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+
+  function render(){
+    sectionsEl.innerHTML = "";
+    var totalAll = 0, doneAll = 0;
+
+    CAT_KEYS.forEach(function(cat){
+      var items = itemsOf(cat);
+      var doneCount = items.filter(function(it){ return stateOf(cat,it.id)[0]; }).length;
+      totalAll += items.length;
+      doneAll += doneCount;
+
+      var sec = el("section");
+      var head = el("div","sec-head");
+      head.appendChild(el("div","sec-icon",CATS[cat].icon));
+      var titleWrap = el("div");
+      titleWrap.appendChild(el("h2","sec-title",CATS[cat].label));
+      titleWrap.appendChild(el("div","sec-sub",
+        items.length === 0 ? "項目はないよ" :
+        doneCount === items.length ? "ぜんぶ終わったよ🎉" : "あと " + (items.length - doneCount) + " こだよ"));
+      head.appendChild(titleWrap);
+      head.appendChild(el("span","sec-count", doneCount + " / " + items.length + " 完了"));
+      sec.appendChild(head);
+
+      var secBar = el("div","sec-bar");
+      var secFill = el("div","sec-bar-fill");
+      secFill.style.width = (items.length ? Math.round(doneCount/items.length*100) : 0) + "%";
+      secBar.appendChild(secFill);
+      sec.appendChild(secBar);
+
+      var visible = items.filter(function(it){ return !(hideDone && stateOf(cat,it.id)[0]); });
+      if(visible.length === 0){
+        sec.appendChild(el("div","empty",
+          items.length === 0 ? "🌸 項目はないよ。下から追加できるよ" : "🎉 ここの分はぜんぶ終わったよ！"));
+      }else{
+        var ul = el("ul","items");
+        visible.forEach(function(it){ ul.appendChild(renderItem(cat, it)); });
+        sec.appendChild(ul);
+      }
+      sectionsEl.appendChild(sec);
+    });
+
+    document.getElementById("doneCount").textContent = doneAll;
+    document.getElementById("totalCount").textContent = totalAll;
+    var pct = totalAll ? Math.round(doneAll/totalAll*100) : 0;
+    document.getElementById("barFill").style.width = pct + "%";
+    document.getElementById("barHeart").style.left = Math.max(2, Math.min(98, pct)) + "%";
+    var msg;
+    if(!loaded && loadFailed) msg = "下のボタンでもう一度ためしてね🥺";
+    else if(!loaded) msg = "読み込み中だよ…";
+    else if(totalAll === 0) msg = "項目がないよ。下から追加してね🌸";
+    else if(doneAll === totalAll) msg = "ぜんぶ完了！すごい！🎉✨";
+    else if(doneAll === 0) msg = "まずは1つ、チェックしてみよう💪";
+    else if(pct >= 75) msg = "もう少しで終わるよ！ラストスパート🔥";
+    else if(pct >= 50) msg = "半分超えたよ！いい調子💕";
+    else msg = "少しずつ進んでるよ、その調子♩";
+    document.getElementById("progressMsg").textContent =
+      msg + (loaded && totalAll && doneAll < totalAll ? "（あと " + (totalAll-doneAll) + " こ）" : "");
+    document.getElementById("allDone").className =
+      "all-done" + (loaded && totalAll > 0 && doneAll === totalAll ? " show" : "");
+  }
+
+  function renderItem(cat, it){
+    var st = stateOf(cat, it.id);
+    var done = !!st[0];
+    var li = el("li","item" + (done ? " done" : ""));
+
+    var main = el("div","item-main");
+    var label = el("label","check-wrap");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = done;
+    cb.setAttribute("aria-label", it.text + " を完了にする");
+    cb.addEventListener("change", function(){
+      var cur = stateOf(cat, it.id);
+      setItemState(cat, it.id, cb.checked, cur[1], cur[2]);
+      render();
+      scheduleSave(cat, true);
+    });
+    label.appendChild(cb);
+    label.appendChild(el("span","item-text", it.text));
+    main.appendChild(label);
+    main.appendChild(el("span","done-badge","完了 ✓"));
+
+    var del = el("button","del-btn" + (confirmDeleteId === cat+":"+it.id ? " confirm" : ""),
+                 confirmDeleteId === cat+":"+it.id ? "消す？" : "✕");
+    del.type = "button";
+    del.setAttribute("aria-label", it.text + " を削除");
+    del.addEventListener("click", function(){
+      if(confirmDeleteId === cat+":"+it.id){
+        confirmDeleteId = null;
+        deleteItem(cat, it);
+      }else{
+        confirmDeleteId = cat+":"+it.id;
+        render();
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(function(){
+          if(confirmDeleteId === cat+":"+it.id){ confirmDeleteId = null; render(); }
+        }, 3000);
+      }
+    });
+    main.appendChild(del);
+    li.appendChild(main);
+
+    var fields = el("div","item-fields");
+    fields.appendChild(makeField(cat, it, "assignee", "👤", "担当者", st[1], 10));
+    fields.appendChild(makeField(cat, it, "note", "📝", "備考", st[2], 30));
+    li.appendChild(fields);
+    return li;
+  }
+
+  function makeField(cat, it, kind, icon, placeholder, value, maxLen){
+    var wrap = el("div","field " + kind);
+    wrap.appendChild(el("span","f-icon", icon));
+    var input = document.createElement("input");
+    input.type = "text";
+    input.value = value;
+    input.maxLength = maxLen;
+    input.placeholder = placeholder;
+    input.setAttribute("aria-label", it.text + " の" + placeholder);
+    input.autocomplete = "off";
+    input.addEventListener("input", function(){
+      var cur = stateOf(cat, it.id);
+      if(kind === "assignee") setItemState(cat, it.id, cur[0], input.value, cur[2]);
+      else setItemState(cat, it.id, cur[0], cur[1], input.value);
+      scheduleSave(cat, false);
+    });
+    input.addEventListener("blur", function(){
+      var trimmed = input.value.trim();
+      if(trimmed !== input.value){
+        input.value = trimmed;
+        var cur = stateOf(cat, it.id);
+        if(kind === "assignee") setItemState(cat, it.id, cur[0], trimmed, cur[2]);
+        else setItemState(cat, it.id, cur[0], cur[1], trimmed);
+      }
+      scheduleSave(cat, true);
+    });
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function deleteItem(cat, it){
+    if(it.added){
+      local[cat].a = local[cat].a.filter(function(p){ return p[0] !== it.id; });
+    }else if(local[cat].d.indexOf(it.id) === -1){
+      local[cat].d.push(it.id);
+    }
+    delete local[cat].s[it.id];
+    editGen[cat]++;
+    render();
+    scheduleSave(cat, true);
+  }
+
+  /* ---------------- sync ---------------- */
+  function fetchCat(cat){
+    return fetch(CATS[cat].url, {cache:"no-store"}).then(function(res){
+      if(!res.ok) throw new Error("GET " + res.status);
+      return res.json();
+    }).then(function(json){
+      return normalize(json && json.data);
+    });
+  }
+
+  function putCat(cat, data){
+    return fetch(CATS[cat].url, {
+      method: "PUT",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({name: CATS[cat].name, data: data}),
+      keepalive: true
+    }).then(function(res){
+      if(!res.ok) throw new Error("PUT " + res.status);
+      return data;
+    });
+  }
+
+  function isClean(cat){
+    return JSON.stringify(local[cat]) === JSON.stringify(base[cat]);
+  }
+  function isTyping(){
+    var a = document.activeElement;
+    return a && a.tagName === "INPUT" && a.type === "text";
+  }
+
+  var ver = {kitchen:0, hall:0};   // サーバー状態の版番号（古いGET応答を捨てるため）
+  var loadingAll = false;          // loadAll の重複実行防止
+  var retryN = {};                 // cat -> 保存の連続失敗回数
+  var retryTimers = {};            // cat -> 自動リトライのタイマー
+
+  function loadAll(isFirst){
+    if(loadingAll && !isFirst) return Promise.resolve(false);
+    loadingAll = true;
+    return Promise.all(CAT_KEYS.map(function(cat){
+      var v = ver[cat];
+      return fetchCat(cat).then(function(remote){
+        if(v !== ver[cat]) return true;   // 取得中に保存が確定していたら、この古い応答は捨てる
+        if(isFirst){
+          local[cat] = clone(remote);
+          base[cat] = clone(remote);
+          failedCats[cat] = false;
+        }else if(!saving[cat]){
+          if(isClean(cat)){
+            local[cat] = clone(remote);
+            base[cat] = clone(remote);
+          }else{
+            // 未保存の自分の変更を残したまま、他の人の変更だけを取り込む
+            local[cat] = mergeDiff(cat, remote, local[cat], base[cat]);
+            base[cat] = clone(remote);
+          }
+          failedCats[cat] = false;
+        }
+        return true;
+      }).catch(function(){
+        if(isFirst) failedCats[cat] = true;
+        return false;
+      });
+    })).then(function(results){
+      loadingAll = false;
+      var ok = results.some(Boolean);
+      if(ok){ loaded = true; loadFailed = false; }
+      else if(isFirst) loadFailed = true;
+      if(!isTyping()) render();
+      refreshStatus();
+      if(isFirst && !ok) setStatus("error","読み込めなかったよ🥺 もう一度ためしてね");
+      return ok;
+    });
+  }
+
+  // remote を土台に、loc が bas から変えた分だけを重ねる。
+  // s は [完了, 担当者, 備考] の要素ごとに比較し、変えた要素だけを反映する
+  // （同じ項目を別の人が別の欄だけ触っても、互いに消し合わないように）。
+  function mergeDiff(cat, remote, loc, bas){
+    var merged = clone(remote);
+    var Z = [0,"",""];
+    var keys = {};
+    Object.keys(loc.s).forEach(function(k){ keys[k]=true; });
+    Object.keys(bas.s).forEach(function(k){ keys[k]=true; });
+    Object.keys(keys).forEach(function(k){
+      var l = loc.s[k] || Z, b = bas.s[k] || Z;
+      var r = (merged.s[k] || Z).slice();
+      var changed = false;
+      for(var i=0;i<3;i++){
+        if(l[i] !== b[i]){ r[i] = l[i]; changed = true; }
+      }
+      if(changed){
+        if(!r[0] && !r[1] && !r[2]) delete merged.s[k];
+        else merged.s[k] = r;
+      }
+    });
+    var baseAdded = {};
+    bas.a.forEach(function(p){ baseAdded[p[0]] = true; });
+    var localAdded = {};
+    loc.a.forEach(function(p){ localAdded[p[0]] = true; });
+    loc.a.forEach(function(p){
+      if(!baseAdded[p[0]] && !merged.a.some(function(q){ return q[0]===p[0]; })){
+        merged.a.push(clone(p));
+      }
+    });
+    merged.a = merged.a.filter(function(p){
+      return !(baseAdded[p[0]] && !localAdded[p[0]]);
+    });
+    bas.d.forEach(function(id){
+      if(loc.d.indexOf(id) === -1){
+        merged.d = merged.d.filter(function(x){ return x !== id; });
+      }
+    });
+    loc.d.forEach(function(id){
+      if(bas.d.indexOf(id) === -1 && merged.d.indexOf(id) === -1) merged.d.push(id);
+    });
+    // 削除された項目の状態は残さない
+    merged.d.forEach(function(id){ delete merged.s[id]; });
+    // 存在しない項目（削除済み・未追加）の状態が残っていたら掃除する
+    var valid = {};
+    CATS[cat].base.forEach(function(p){ valid[p[0]] = true; });
+    merged.a.forEach(function(p){ valid[p[0]] = true; });
+    merged.d.forEach(function(id){ delete valid[id]; });
+    Object.keys(merged.s).forEach(function(k){ if(!valid[k]) delete merged.s[k]; });
+    return merged;
+  }
+
+  // 他の人の変更を上書きしないよう、保存前に最新を取得して自分の変更分だけ重ねる
+  function mergeForSave(cat, remote){
+    return mergeDiff(cat, remote, local[cat], base[cat]);
+  }
+
+  function saveCat(cat){
+    if(saving[cat]){ scheduleSave(cat, false); return; }
+    if(isClean(cat)){ refreshStatus(); return; }
+    saving[cat] = true;
+    refreshStatus();
+    var genAtStart = editGen[cat];
+    var sentBase = clone(base[cat]);   // 送信開始時点の base（検証用）
+    var sentLocal = null;              // 送信時点の local（保存中の追加編集を載せ直すため）
+    fetchCat(cat).then(function(remote){
+      var merged = mergeForSave(cat, remote);
+      sentLocal = clone(local[cat]);
+      return putCat(cat, merged);
+    }).then(function(merged){
+      base[cat] = clone(merged);
+      ver[cat]++;
+      failedCats[cat] = false;
+      retryN[cat] = 0;
+      clearTimeout(retryTimers[cat]);
+      saving[cat] = false;
+      if(editGen[cat] === genAtStart){
+        local[cat] = clone(merged);
+        if(!isTyping()) render();
+      }else{
+        // 保存中に増えた自分の編集だけを、確定した merged の上に載せ直す
+        // （local を古いまま次回保存に使うと、他人の変更を「自分が消した」と誤判定して消してしまう）
+        local[cat] = mergeDiff(cat, merged, local[cat], sentLocal);
+        scheduleSave(cat, false);
+      }
+      refreshStatus();
+      verifyAfterSave(cat, sentLocal, sentBase, 0);
+    }).catch(function(){
+      saving[cat] = false;
+      failedCats[cat] = true;
+      refreshStatus();
+      scheduleRetry(cat);
+    });
+  }
+
+  // 保存直後に少しずらして読み直し、ほぼ同時の保存で自分の変更が
+  // 全文置換に巻き込まれて消されていたら、入れ直して再保存する（最大3回）。
+  // 短い時間内の確認に限るので、相手が意図して戻した変更まで復活させることはない。
+  function verifyAfterSave(cat, sentLocal, sentBase, tries){
+    if(!sentLocal || tries >= 3) return;
+    setTimeout(function(){
+      fetchCat(cat).then(function(remote){
+        var fix = mergeDiff(cat, remote, sentLocal, sentBase);
+        if(JSON.stringify(fix) === JSON.stringify(remote)) return;
+        return putCat(cat, fix).then(function(){
+          ver[cat]++;
+          if(!saving[cat]){
+            if(isClean(cat)){
+              local[cat] = clone(fix);
+              base[cat] = clone(fix);
+              if(!isTyping()) render();
+            }else{
+              local[cat] = mergeDiff(cat, fix, local[cat], base[cat]);
+              base[cat] = clone(fix);
+            }
+            refreshStatus();
+          }
+          verifyAfterSave(cat, sentLocal, sentBase, tries + 1);
+        });
+      }).catch(function(){ /* 検証できないときは次のポーリングに任せる */ });
+    }, 1500 + Math.random() * 1500);
+  }
+
+  // 保存に失敗したら、間隔を空けながら自動で再試行する
+  function scheduleRetry(cat){
+    retryN[cat] = (retryN[cat] || 0) + 1;
+    var delay = Math.min(30000, 2000 * Math.pow(2, retryN[cat] - 1));
+    clearTimeout(retryTimers[cat]);
+    retryTimers[cat] = setTimeout(function(){
+      if(!isClean(cat) && !saving[cat]) saveCat(cat);
+    }, delay);
+  }
+
+  function scheduleSave(cat, immediate){
+    clearTimeout(saveTimers[cat]);
+    if(immediate){
+      saveCat(cat);
+    }else{
+      setStatus("saving","入力中…まもなく保存するよ");
+      saveTimers[cat] = setTimeout(function(){ saveCat(cat); }, 800);
+    }
+  }
+
+  retryBtn.addEventListener("click", function(){
+    var anyFailed = CAT_KEYS.some(function(c){ return failedCats[c]; });
+    if(!loaded || !anyFailed){
+      setStatus("saving","読み込み中…");
+      loadAll(!loaded);
+    }
+    CAT_KEYS.forEach(function(cat){
+      if(failedCats[cat] && !isClean(cat)) saveCat(cat);
+      else if(failedCats[cat]){ failedCats[cat] = false; }
+    });
+    refreshStatus();
+  });
+  document.getElementById("refreshBtn").addEventListener("click", function(){
+    setStatus("saving","更新中…");
+    loadAll(false);
+  });
+  document.getElementById("hideDone").addEventListener("change", function(e){
+    hideDone = e.target.checked;
+    render();
+  });
+
+  /* ---------------- add item ---------------- */
+  document.getElementById("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("addText");
+    var text = input.value.trim();
+    if(!text){ input.focus(); return; }
+    var cat = document.querySelector('input[name="addCat"]:checked').value;
+    var id;
+    do{
+      id = "x" + Math.random().toString(36).slice(2,6);
+    }while(local[cat].a.some(function(p){ return p[0]===id; }));
+    local[cat].a.push([id, text.slice(0,30)]);
+    editGen[cat]++;
+    input.value = "";
+    render();
+    scheduleSave(cat, true);
+    input.focus();
+  });
+
+  /* ---------------- polling ---------------- */
+  setInterval(function(){
+    if(document.visibilityState === "visible" && !isTyping()) loadAll(false);
+  }, 15000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){
+      // 画面が隠れる前に、保存待ちの変更をすぐ送る（タイマーが止まって消えないように）
+      CAT_KEYS.forEach(function(c){
+        clearTimeout(saveTimers[c]);
+        if(!isClean(c)) saveCat(c);
+      });
+    }else if(!isTyping()){
+      loadAll(false);
+    }
+  });
+  window.addEventListener("online", function(){
+    // 電波が戻ったら、未保存の変更をすぐ保存し直す
+    CAT_KEYS.forEach(function(c){
+      clearTimeout(retryTimers[c]);
+      if(!isClean(c) && !saving[c]) saveCat(c);
+    });
+  });
+  window.addEventListener("focus", function(){
+    if(!isTyping()) loadAll(false);
+  });
+
+  render();
+  loadAll(true);
+})();
+</script>
+</body>
+</html>
